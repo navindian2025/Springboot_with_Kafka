@@ -1,0 +1,66 @@
+
+# Cloud Profile - activate with: --spring.profiles.active=cloud
+# Set these environment variables before deploying:
+#   KAFKA_BOOTSTRAP_SERVERS   e.g. pkc-xxxxx.us-east-1.aws.confluent.cloud:9092
+#   KAFKA_SASL_USERNAME       e.g. your API key
+#   KAFKA_SASL_PASSWORD       e.g. your API secret
+#   SERVER_PORT               e.g. 8080
+
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+    # Cloud Producer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 5
+      properties:
+        security.protocol: ${KAFKA_SECURITY_PROTOCOL:PLAINTEXT}
+        sasl.mechanism: ${KAFKA_SASL_MECHANISM:PLAIN}
+        sasl.jaas.config: >
+          org.apache.kafka.common.security.plain.PlainLoginModule required
+          username="${KAFKA_SASL_USERNAME:}"
+          password="${KAFKA_SASL_PASSWORD:}";
+        spring.json.add.type.headers: false
+        linger.ms: 20
+        batch.size: 32768
+        compression.type: lz4
+
+    # Cloud Consumer
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP:aml-consumer-group}
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        security.protocol: ${KAFKA_SECURITY_PROTOCOL:PLAINTEXT}
+        sasl.mechanism: ${KAFKA_SASL_MECHANISM:PLAIN}
+        sasl.jaas.config: >
+          org.apache.kafka.common.security.plain.PlainLoginModule required
+          username="${KAFKA_SASL_USERNAME:}"
+          password="${KAFKA_SASL_PASSWORD:}";
+        spring.json.trusted.packages: "com.aml.demo.model"
+        spring.json.use.type.headers: false
+
+    # Cloud Kafka Streams
+    streams:
+      application-id: ${KAFKA_STREAMS_APP_ID:aml-streams-app}
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+      properties:
+        security.protocol: ${KAFKA_SECURITY_PROTOCOL:PLAINTEXT}
+        sasl.mechanism: ${KAFKA_SASL_MECHANISM:PLAIN}
+        sasl.jaas.config: >
+          org.apache.kafka.common.security.plain.PlainLoginModule required
+          username="${KAFKA_SASL_USERNAME:}"
+          password="${KAFKA_SASL_PASSWORD:}";
+
+logging:
+  level:
+    com.aml.demo: INFO
+    org.apache.kafka: WARN
+    org.springframework.kafka: WARN

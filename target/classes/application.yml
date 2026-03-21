@@ -1,0 +1,77 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: aml-kafka-demo
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    # Producer configuration
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+      properties:
+        spring.json.add.type.headers: false
+
+    # Consumer configuration
+    consumer:
+      group-id: aml-consumer-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.aml.demo.model"
+        spring.json.use.type.headers: false
+
+    # Kafka Streams configuration
+    streams:
+      application-id: aml-streams-app
+      bootstrap-servers: localhost:9092
+      default-key-serde: org.apache.kafka.common.serialization.Serdes$StringSerde
+      default-value-serde: org.apache.kafka.common.serialization.Serdes$StringSerde
+      properties:
+        commit.interval.ms: 1000
+        cache.max.bytes.buffering: 0
+
+# AML Application Properties
+aml:
+  kafka:
+    topics:
+      transactions: transactions
+      alerts: alerts
+      high-risk-transactions: high-risk-transactions
+      frequency-alerts: frequency-alerts
+  rules:
+    large-amount-threshold: 10000
+    high-frequency-count: 5
+    high-frequency-window-minutes: 1
+    structuring-threshold: 9500
+    suspicious-countries: IR,KP,SY,CU,SD
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,kafkastreams
+  endpoint:
+    health:
+      show-details: always
+
+# OpenAPI / Swagger
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+
+logging:
+  level:
+    com.aml.demo: DEBUG
+    org.apache.kafka: WARN
+    org.springframework.kafka: INFO
